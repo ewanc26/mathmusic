@@ -306,11 +306,36 @@ def test_loading_a_missing_project(tmp_path, monkeypatch):
         storage.load_project("nope")
 
 
-def test_default_home_is_ewanc26(monkeypatch):
+def test_default_home_is_the_xdg_state_folder(monkeypatch, tmp_path):
     from mathmusic import storage
 
     monkeypatch.delenv("MATHMUSIC_HOME", raising=False)
-    assert storage.projects_dir() == Path.home() / ".ewanc26" / "mathmusic" / "projects"
+    monkeypatch.delenv("XDG_STATE_HOME", raising=False)
+    monkeypatch.setattr(Path, "home", classmethod(lambda cls: tmp_path))
+    assert storage.projects_dir() == tmp_path / ".local" / "state" / "ewanc26" / "mathmusic" / "projects"
+
+
+def test_xdg_state_home_sets_the_default(monkeypatch, tmp_path):
+    from mathmusic import storage
+
+    monkeypatch.delenv("MATHMUSIC_HOME", raising=False)
+    monkeypatch.setenv("XDG_STATE_HOME", str(tmp_path / "state"))
+    assert storage.projects_dir() == tmp_path / "state" / "ewanc26" / "mathmusic" / "projects"
+
+
+def test_legacy_ewanc26_folder_is_moved_once(monkeypatch, tmp_path):
+    from mathmusic import storage
+
+    monkeypatch.delenv("MATHMUSIC_HOME", raising=False)
+    monkeypatch.delenv("XDG_STATE_HOME", raising=False)
+    monkeypatch.setattr(Path, "home", classmethod(lambda cls: tmp_path))
+    legacy = tmp_path / ".ewanc26" / "mathmusic" / "projects"
+    legacy.mkdir(parents=True)
+    (legacy / "demo.json").write_text("{}")
+
+    assert storage.projects_dir() == tmp_path / ".local" / "state" / "ewanc26" / "mathmusic" / "projects"
+    assert (storage.projects_dir() / "demo.json").read_text() == "{}"
+    assert not (tmp_path / ".ewanc26").exists()
 
 
 # ---------------------------------------------------------------- HTTP API
