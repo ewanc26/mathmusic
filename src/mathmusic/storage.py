@@ -1,6 +1,7 @@
 """Save and load projects as JSON files.
 
-Projects live in $MATHMUSIC_HOME/projects (default ~/.ewanc26/mathmusic/projects).
+Projects live in $MATHMUSIC_HOME/projects (default
+$XDG_STATE_HOME/ewanc26/mathmusic/projects, or ~/.local/state/ewanc26/mathmusic/projects).
 Names are restricted to letters, digits, spaces, '-' and '_' so they map
 directly to file names without any path tricks.
 """
@@ -10,6 +11,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import shutil
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -19,8 +21,31 @@ _NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9 _-]{0,63}")
 SUFFIX = ".json"
 
 
+def _default_home() -> Path:
+    """$XDG_STATE_HOME/ewanc26/mathmusic, or ~/.local/state/ewanc26/mathmusic."""
+    xdg_state = os.environ.get("XDG_STATE_HOME")
+    base = Path(xdg_state) if xdg_state and os.path.isabs(xdg_state) else Path.home() / ".local" / "state"
+    return base / "ewanc26" / "mathmusic"
+
+
+def _adopt_legacy_home(target: Path) -> None:
+    """Move ~/.ewanc26/mathmusic to the XDG default once. Never overwrites."""
+    legacy = Path.home() / ".ewanc26" / "mathmusic"
+    if target.exists() or not legacy.is_dir():
+        return
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.move(str(legacy), str(target))
+    try:
+        legacy.parent.rmdir()
+    except OSError:
+        pass
+
+
 def projects_dir() -> Path:
-    home = Path(os.environ.get("MATHMUSIC_HOME") or Path.home() / ".ewanc26" / "mathmusic")
+    if env_home := os.environ.get("MATHMUSIC_HOME"):
+        return Path(env_home) / "projects"
+    home = _default_home()
+    _adopt_legacy_home(home)
     return home / "projects"
 
 

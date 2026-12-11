@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mathmusic"
-version = "0.1.0"
+version = "0.2.0"
 description = "Turn mathematical curves into music, and optionally publish the track to plyr.fm."
 authors = [{ name = "Ewan Croft (ewanc26)" }]
 requires-python = ">=3.10"

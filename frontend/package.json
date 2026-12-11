@@ -1,7 +1,7 @@
 {
   "name": "mathmusic-ui",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "description": "The mathmusic DAW interface. Builds into ../src/mathmusic/web, which the Python server serves.",
   "scripts": {

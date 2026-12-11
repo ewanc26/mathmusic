@@ -8,7 +8,7 @@ A DAW where everything is a graph. Each clip plays a curve `y = f(x)` read as ti
 mathmusic serve          # open the DAW at http://127.0.0.1:8765
 ```
 
-Audio import, microphone recording and MP3 export need **ffmpeg** on the system. Projects are JSON under `~/.ewanc26/mathmusic/projects` (or `$MATHMUSIC_HOME`), samples converted to 44.1 kHz stereo and stored by content in `assets/`.
+Audio import, microphone recording and MP3 export need **ffmpeg** on the system. Projects are JSON under `~/.local/state/ewanc26/mathmusic/projects` (or `$MATHMUSIC_HOME`), samples converted to 44.1 kHz stereo and stored by content in `assets/`.
 
 ## Notes for this project
 
