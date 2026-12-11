@@ -25,7 +25,7 @@ mathmusic serve            # opens the DAW at http://127.0.0.1:8765
 - **Mixer:** channel strips with faders, pan, mute and solo, and level meters that follow the playhead. Any track can also send to a **bus** (effect return) track, which runs its own effects and automation on the sum of its sends before joining the master.
 - **Transport:** play and pause, loop (drag on the ruler), a bar.beat position, follow-playhead, and zoom. A **metronome** (K) clicks on every beat and accents the first beat of each bar. The click is a decaying sine burst made with Web Audio, and it's never part of the render or the exports.
 - **Editing:** undo and redo for every change, copy, paste, duplicate, split at the playhead, and delete. Keyboard shortcuts are listed under `?`.
-- **Projects:** save and open by name, plus an automatic draft in the browser. Projects are stored as JSON in `~/.ewanc26/mathmusic/projects`, or in `$MATHMUSIC_HOME/projects` if that's set.
+- **Projects:** save and open by name, plus an automatic draft in the browser. Projects are stored as JSON in `~/.local/state/ewanc26/mathmusic/projects`, or in `$MATHMUSIC_HOME/projects` if that's set.
 - **Export:** WAV, MP3 and MIDI. The MIDI file uses the same notes you hear, with General MIDI programs chosen to resemble each sound.
 - **Publish:** upload the mix to plyr.fm. See below.
 
@@ -62,7 +62,7 @@ Formulas accept `+ - * / ^ %`, `x`, `pi`, `tau`, `e`, and functions such as `sin
 ## Command line
 
 ```bash
-mathmusic render ~/.ewanc26/mathmusic/projects/"My Song".json -o song.mp3   # render a saved project (.mp3, .wav or .mid)
+mathmusic render ~/.local/state/ewanc26/mathmusic/projects/"My Song".json -o song.mp3   # render a saved project (.mp3, .wav or .mid)
 mathmusic render song.json --stems out/           # one WAV per clip track, before the master chain
 mathmusic "sin(x)" "x^2/8" --wave bell -o sketch.mp3                # quick sketch from expressions, no project
 mathmusic instruments
