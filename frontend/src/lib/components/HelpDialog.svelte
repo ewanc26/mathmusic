@@ -1,6 +1,8 @@
 <!-- Keyboard shortcuts and what x means in each kind of formula. -->
 <script lang="ts">
   import { X } from "@lucide/svelte";
+  import { turnOffSupportHints } from "#lib/support.ts";
+  import { toast } from "#lib/toast.svelte.ts";
 
   let dialog = $state<HTMLDialogElement>();
 
@@ -44,6 +46,10 @@
       <dd>{action}</dd>
     {/each}
   </dl>
+  <div class="my-3 flex items-center justify-between gap-2 border-t border-line pt-3">
+    <span class="hint">Support hints appear at most every 180 days.</span>
+    <button class="rounded-lg border border-line px-3 py-1" type="button" onclick={() => { turnOffSupportHints(localStorage); toast.show("Support hints are off."); }}>Don't show support hints</button>
+  </div>
   <p class="hint">
     Every formula uses x. In a clip x runs across the curve; in automation x is the beat; in a waveform x is the phase
     (one cycle from 0 to 1); in an envelope x runs over the note; in a shaper x is the sample value.
