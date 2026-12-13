@@ -130,6 +130,14 @@ The Publish tab, or `--publish` in sketch mode, uploads the mix as an MP3 to [pl
 cd frontend && pnpm check           # the interface's types
 ```
 
+## Support
+
+If you enjoy mathmusic, you can help keep it going:
+
+- Ko-fi: https://ko-fi.com/ewancroft
+- GitHub Sponsors: https://github.com/sponsors/ewanc26
+- Liberapay: https://liberapay.com/ewanc26/
+
 ## Licence
 
 AGPL-3.0-or-later. See [LICENSE](LICENSE).

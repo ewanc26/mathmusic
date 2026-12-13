@@ -21,6 +21,7 @@
   import TopBar from "#lib/components/TopBar.svelte";
   import { daw } from "#lib/daw.svelte.ts";
   import { toast } from "#lib/toast.svelte.ts";
+  import { checkSupportOnLaunch } from "#lib/support.ts";
   import { transport } from "#lib/transport.svelte.ts";
   import type { Catalogue, Project, Status } from "#lib/types.ts";
   import { isTyping } from "#lib/util.ts";
@@ -104,6 +105,7 @@
   }
 
   onMount(() => {
+    if (checkSupportOnLaunch(localStorage)) toast.show("Enjoying mathmusic? Support links are in the README.");
     let frame = 0;
     const loop = () => {
       transport.tick();
