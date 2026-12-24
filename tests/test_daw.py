@@ -40,9 +40,6 @@ def small_project(**overrides) -> dict:
     return project
 
 
-# ---------------------------------------------------------------- project model
-
-
 def test_default_project_round_trips():
     data = project_to_dict(default_project())
     assert project_to_dict(parse_project(data)) == data
@@ -94,9 +91,6 @@ def test_effect_params_get_defaults():
     assert effect.params == {"size": 0.6, "damping": 0.4, "mix": 0.25}
 
 
-# ---------------------------------------------------------------- dsp
-
-
 def impulse(n=SR):
     x = np.zeros((n, 2))
     x[0] = 1.0
@@ -146,9 +140,6 @@ def test_shaper_applies_the_formula_to_samples():
     assert np.allclose(dsp.shaper(x, "x^2", 1.0), [[0.25, 0.25]])
     assert np.allclose(dsp.shaper(x, "1/x - 1/x", 0.5), [[0.25, -0.25]])  # NaN-free
     assert np.allclose(dsp.shaper(np.array([[0.0, 0.0]]), "1/x", 1.0), [[0.0, 0.0]])  # inf -> 0
-
-
-# ---------------------------------------------------------------- engine
 
 
 def test_render_produces_audio_and_clip_data():
@@ -275,9 +266,6 @@ def test_empty_project_renders_silence():
     assert result.stereo.size == 0
 
 
-# ---------------------------------------------------------------- storage
-
-
 def test_save_list_and_load(tmp_path, monkeypatch):
     from mathmusic import storage
 
@@ -337,8 +325,6 @@ def test_legacy_ewanc26_folder_is_moved_once(monkeypatch, tmp_path):
     assert (storage.projects_dir() / "demo.json").read_text() == "{}"
     assert not (tmp_path / ".ewanc26").exists()
 
-
-# ---------------------------------------------------------------- HTTP API
 
 # the `api` fixture (a live server on a throwaway home) lives in conftest.py
 
@@ -410,9 +396,6 @@ def test_static_files_cannot_escape_the_web_folder(api):
 def test_put_requires_same_origin(api):
     status, _ = api("/api/projects/Demo", "PUT", {"project": small_project()}, headers={"Origin": "https://evil.example"})
     assert status == 403
-
-
-# ---------------------------------------------------------------- levels, MIDI, ranges, CLI
 
 
 def test_peaks_cover_the_song_at_the_ui_resolution():
@@ -633,9 +616,6 @@ def test_cli_renders_a_project_file(tmp_path):
     assert (tmp_path / "song.mid").read_bytes()[:4] == b"MThd"
 
 
-# ---------------------------------------------------------------- audio accuracy
-
-
 def dominant_frequency(mono: np.ndarray, sample_rate: int) -> float:
     spectrum = np.abs(np.fft.rfft(mono * np.hanning(len(mono))))
     return float(np.fft.rfftfreq(len(mono), 1 / sample_rate)[np.argmax(spectrum)])
@@ -660,9 +640,6 @@ def test_rendered_notes_follow_the_curve_upwards():
     beat = int(0.5 * sample_rate)  # 120 bpm
     freqs = [dominant_frequency(result.stereo[i * 2 * beat + beat // 4 : i * 2 * beat + beat, 0], sample_rate) for i in range(4)]
     assert freqs == sorted(freqs) and freqs[-1] / freqs[0] == pytest.approx(2.0, rel=0.03)  # one octave
-
-
-# ---------------------------------------------------------------- time signature, automation, samples
 
 
 def test_time_signature_is_validated_and_exported_to_midi():
@@ -875,9 +852,6 @@ def test_import_decodes_browser_recordings(tmp_path, monkeypatch):
     assert dominant_frequency(audio[4410:30000, 0], 44100) == pytest.approx(440.0, rel=0.01)
 
 
-# ---------------------------------------------------------------- EQ and compressor
-
-
 def sine(freq, seconds=1.0, rate=22050):
     t = np.arange(int(seconds * rate)) / rate
     mono = np.sin(2 * np.pi * freq * t)
@@ -930,9 +904,6 @@ def test_eq_and_compressor_are_reachable_as_effects_and_reported_in_the_engine()
     ]
     result = engine.render(parse_project(data), sample_rate=SR)
     assert result.errors == [] and np.abs(result.stereo).max() > 0
-
-
-# ---------------------------------------------------------------- fades, swing, buses
 
 
 def test_audio_clip_fade_in_and_out_shape_the_gain(tmp_path, monkeypatch):
@@ -1100,9 +1071,6 @@ def test_stems_match_the_mix_when_there_is_one_track():
     stems = engine.render_stems(project, sample_rate=SR)
     mix = engine.render(project, sample_rate=SR)
     assert np.abs(stems["t1"] - mix.stereo).max() < 1e-5
-
-
-# ---------------------------------------------------------------- robustness
 
 
 def test_boolean_fields_reject_non_booleans():

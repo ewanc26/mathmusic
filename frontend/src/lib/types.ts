@@ -87,8 +87,6 @@ export interface Project {
   tracks: Track[];
 }
 
-// ---------------------------------------------------------------- catalogue
-
 export interface WaveformInfo {
   name: string;
   formula: string;
@@ -129,8 +127,6 @@ export interface Status {
   plyrfm?: boolean;
   plyr_token?: boolean;
 }
-
-// ---------------------------------------------------------------- render
 
 export interface Sample {
   x: number;
