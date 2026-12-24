@@ -47,8 +47,6 @@
     if (transport.playing && playhead !== null) view.follow(playhead);
   });
 
-  // ---------------------------------------------------------------- automation curves
-
   const automationCurves = new SvelteMap<string, PlotData | null>();
 
   function automationCurve(formula: string, length: number): PlotData | null {
@@ -60,8 +58,6 @@
       .catch(() => automationCurves.set(key, { x: [], y: [] }));
     return null;
   }
-
-  // ---------------------------------------------------------------- drawing
 
   function drawRuler(canvas: HTMLCanvasElement) {
     const { ctx, h } = prepareCanvas(canvas);
@@ -299,8 +295,6 @@
       ctx.stroke();
     }
   }
-
-  // ---------------------------------------------------------------- interaction
 
   type Drag = { mode: "move" | "resize"; clipId: string; startX: number; origStart: number; origLength: number };
   let drag: Drag | null = null;
