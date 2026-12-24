@@ -195,10 +195,6 @@ class Project:
         return max(ends, default=0.0)
 
 
-# ---------------------------------------------------------------------------
-# parsing helpers
-
-
 def _number(raw: dict, key: str, default: float, low: float, high: float, where: str) -> float:
     value = raw.get(key, default)
     if isinstance(value, bool):
@@ -427,10 +423,6 @@ def parse_project(raw: dict) -> Project:
     if project.length_beats * 60.0 / project.bpm > LIMITS["seconds"]:
         raise ProjectError(f"the project is longer than {LIMITS['seconds'] // 60} minutes")
     return project
-
-
-# ---------------------------------------------------------------------------
-# serialising
 
 
 def effect_to_dict(effect: Effect) -> dict:

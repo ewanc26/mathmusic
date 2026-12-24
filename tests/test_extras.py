@@ -15,9 +15,6 @@ from mathmusic.composer import Options, build_voices
 SR = 8000
 
 
-# ---------------------------------------------------------------- publishing
-
-
 def _fake_plyrfm(monkeypatch, record: dict) -> None:
     class Tracks:
         def upload(self, path, title, *, album=None, tags=None, description=None):
@@ -117,9 +114,6 @@ def test_publish_needs_the_sdk(tmp_path, monkeypatch):
         publish_to_plyr(tmp_path / "a.mp3", "Title")
 
 
-# ---------------------------------------------------------------- plotting
-
-
 def test_plot_voices_writes_a_png(tmp_path):
     pytest.importorskip("matplotlib")
     from mathmusic.plot import plot_voices
@@ -127,9 +121,6 @@ def test_plot_voices_writes_a_png(tmp_path):
     voices = build_voices(["sin(x)", "x^2/8"], Options(samples=16))
     path = plot_voices(voices, tmp_path / "curves.png")
     assert path.exists() and path.stat().st_size > 1000
-
-
-# ---------------------------------------------------------------- effects
 
 
 def _sine(freq: float, seconds: float = 0.5) -> np.ndarray:
@@ -169,9 +160,6 @@ def test_automated_eq_parameters_run():
     sweep = np.linspace(200.0, 2000.0, len(tone))
     out = dsp.eq(tone, sweep, 6.0, 1.0, SR)
     assert out.shape == tone.shape and np.isfinite(out).all()
-
-
-# ---------------------------------------------------------------- assets
 
 
 def _wav_of_width(width: int, channels: int = 1, rate: int = 8000, frames: int = 1600) -> bytes:
@@ -224,9 +212,6 @@ def test_empty_uploads_are_rejected(tmp_path, monkeypatch):
         assets.import_audio(b"", "empty.wav")
 
 
-# ---------------------------------------------------------------- render store
-
-
 def test_render_store_evicts_and_cleans_up():
     from mathmusic.server import RenderStore
 
@@ -242,9 +227,6 @@ def test_render_store_evicts_and_cleans_up():
     assert store.get(render_id) == paths[2]
     store.cleanup()
     assert not store._dir.exists()
-
-
-# ---------------------------------------------------------------- CLI
 
 
 def test_cli_sketch_writes_audio(tmp_path):
@@ -268,9 +250,6 @@ def test_serve_command_takes_a_port(monkeypatch):
     assert called == {"port": 9123, "open_browser": False}
 
 
-# ---------------------------------------------------------------- MIDI details
-
-
 def test_midi_velocity_follows_the_clip_gain():
     from test_daw import read_midi
 
@@ -287,9 +266,6 @@ def test_midi_velocity_follows_the_clip_gain():
     assert velocity_for(1.0) == [100]
     assert velocity_for(2.0) == [127]  # clamped
     assert velocity_for(0.0) == [1]  # a silent clip still gets a note, at the minimum velocity
-
-
-# ---------------------------------------------------------------- HTTP API extras
 
 
 def _song(**overrides):

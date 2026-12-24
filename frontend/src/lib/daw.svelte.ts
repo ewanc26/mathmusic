@@ -11,8 +11,6 @@ import { debounce, uid } from "./util";
 const DRAFT_KEY = "mathmusic.daw.v1";
 const HISTORY_LIMIT = 200;
 
-// ---------------------------------------------------------------- factories
-
 export function newClip(start: number, overrides: Partial<Clip> = {}): Clip {
   return {
     id: uid("c"),
@@ -109,8 +107,6 @@ function renderKey(project: Project): string {
   return JSON.stringify(audible);
 }
 
-// ---------------------------------------------------------------- state
-
 class Daw {
   project = $state<Project>(blankProject());
   selection = $state<{ track: string | null; clip: string | null }>({ track: null, clip: null });
@@ -129,8 +125,6 @@ class Daw {
 
   readonly canUndo = $derived(this.historySize >= 0 && (this.past.length > 0 || this.pending !== null));
   readonly canRedo = $derived(this.historySize >= 0 && this.future.length > 0);
-
-  // -------------------------------------------------------------- lookup
 
   track(id: string | null): Track | null {
     return this.project.tracks.find((t) => t.id === id) ?? null;
@@ -178,8 +172,6 @@ class Daw {
   get songLength(): number {
     return Math.max(16, ...this.project.tracks.flatMap((t) => t.clips.map((c) => c.start + c.length)));
   }
-
-  // -------------------------------------------------------------- history
 
   private snapshot(): string {
     return JSON.stringify($state.snapshot(this.project));
@@ -265,8 +257,6 @@ class Daw {
     this.bumpHistory();
   }
 
-  // -------------------------------------------------------------- rendering
-
   private renderSeq = 0;
   private lastRenderKey = "";
 
@@ -295,8 +285,6 @@ class Daw {
     if (delay === 0) void this.renderNow();
     else this.renderSoon();
   }
-
-  // -------------------------------------------------------------- persistence
 
   private saveDraft = debounce(() => {
     try {
