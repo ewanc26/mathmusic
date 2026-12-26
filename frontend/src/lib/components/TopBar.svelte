@@ -33,7 +33,7 @@
   const pills = $derived([
     ["MP3 export", daw.status.ffmpeg],
     ["plyr.fm SDK", daw.status.plyrfm],
-    ["PLYR_TOKEN", daw.status.plyr_token],
+    ["PLYR login", daw.status.plyr_login],
   ] as const);
 </script>
 

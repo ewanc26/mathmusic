@@ -64,7 +64,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("-o", "--output", type=Path, default=Path("mathmusic.mp3"), help="output .mp3 or .wav")
     parser.add_argument("--plot", action="store_true", help="also save a PNG of the curves next to the audio")
-    parser.add_argument("--publish", action="store_true", help="upload the track to plyr.fm (needs PLYR_TOKEN)")
+    parser.add_argument("--publish", action="store_true", help="publish the track publicly on plyr.fm (needs PLYR_HANDLE and PLYR_APP_PASSWORD)")
     parser.add_argument("--title", help="track title (default: the expressions)")
     parser.add_argument("--album", help="album name on plyr.fm")
     parser.add_argument("--tags", help="comma-separated tags for plyr.fm")
@@ -266,7 +266,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"wrote {png}")
 
     if args.publish:
-        from mathmusic.publish import publish_to_plyr
+        from mathmusic.publish import PublishIncomplete, publish_to_plyr
 
         title = args.title or " + ".join(args.expressions)
         tags = {t.strip() for t in args.tags.split(",") if t.strip()} if args.tags else None
@@ -277,17 +277,20 @@ def main(argv: list[str] | None = None) -> int:
                 if output.suffix.lower() != ".mp3":
                     mp3 = Path(tmp) / "upload.mp3"
                     encode_mp3(output, mp3)
-                track_id = publish_to_plyr(
+                published = publish_to_plyr(
                     mp3,
                     title,
                     album=args.album,
                     tags=tags,
                     description=args.description,
                 )
+        except PublishIncomplete as exc:
+            print(f"publish not confirmed: {exc}", file=sys.stderr)
+            return 1
         except (RuntimeError, ValueError, OSError, subprocess.CalledProcessError) as exc:
             print(f"publish failed: {exc}", file=sys.stderr)
             return 1
-        print(f"published to plyr.fm as track {track_id}")
+        print(f"published to plyr.fm: {published.url}")
     return 0
 
 

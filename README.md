@@ -104,7 +104,7 @@ The interface is a thin client over a small local JSON API. All responses are JS
 
 | Method | Path | What it does |
 | --- | --- | --- |
-| GET | `/api/status` | ffmpeg, plyrfm and `PLYR_TOKEN` availability |
+| GET | `/api/status` | whether ffmpeg, plyrfm and a plyr.fm login are available |
 | GET | `/api/catalogue` | waveforms, instruments, effects and scales for the menus |
 | GET | `/api/project/default` | a small starter project |
 | GET | `/api/projects` | list saved projects and the projects folder |
@@ -113,7 +113,7 @@ The interface is a thin client over a small local JSON API. All responses are JS
 | POST | `/api/project/render` | render a project; returns tracks, peaks, errors and an audio id |
 | POST | `/api/project/midi` | the project as a Standard MIDI File (not JSON) |
 | POST | `/api/plot` | sample any formula in x for a graph |
-| POST | `/api/publish` | upload a rendered mix to plyr.fm |
+| POST | `/api/publish` | publish a rendered mix as a public track on plyr.fm |
 | POST | `/api/assets` | import an audio file sent as `application/octet-stream` |
 | GET | `/audio/{id}.wav`, `/audio/{id}.mp3` | stream a render, with byte-range support |
 
@@ -121,7 +121,18 @@ The older sketch endpoints (`POST /api/render`, `GET /api/instruments`) still ex
 
 ## Publishing to plyr.fm
 
-The Publish tab, or `--publish` in sketch mode, uploads the mix as an MP3 to [plyr.fm](https://plyr.fm), which is music on AT Protocol. Create a developer token at plyr.fm/settings#developer, then `export PLYR_TOKEN=…` before starting mathmusic. Your account needs an artist profile. Uploads go through the [`plyrfm`](https://pypi.org/project/plyrfm/) SDK.
+The Publish tab, or `--publish` in sketch mode, publishes the mix as an MP3 track on [plyr.fm](https://plyr.fm), which is music on AT Protocol. **Published tracks are public.**
+
+It needs Python 3.11 or newer and the [`plyrfm`](https://pypi.org/project/plyrfm/) SDK (`uv pip install -e ".[publish]"`). Make an app password in your account's settings, then set both of these before starting mathmusic:
+
+```bash
+export PLYR_HANDLE="you.example.com"
+export PLYR_APP_PASSWORD="xxxx-xxxx-xxxx-xxxx"
+```
+
+The audio and the track record are written to your own PDS, and plyr.fm picks them up from there. `PLYR_TOKEN` and developer tokens are no longer used. A `.env` file is not read.
+
+mathmusic reports success only once plyr.fm has indexed the track. If it says the record was written but not indexed, or that the upload was interrupted, check plyr.fm before trying again, or you may publish it twice. The running server refuses to publish the same audio again; the command line can't remember that between runs.
 
 ## Tests
 

@@ -13,15 +13,15 @@
   let tone = $state<"" | "ok" | "err">("");
 
   const status = $derived(daw.status);
-  const ready = $derived(Boolean(status.plyrfm && status.plyr_token && daw.render?.audio) && !busy);
+  const ready = $derived(Boolean(status.plyrfm && status.plyr_login && daw.render?.audio) && !busy);
   const hint = $derived(
     !status.plyrfm
-      ? "The plyrfm package is not installed: uv pip install plyrfm==0.0.1a25"
-      : !status.plyr_token
-        ? "Set PLYR_TOKEN and restart mathmusic to publish. Create a token at plyr.fm/settings#developer. Your account needs an artist profile."
+      ? "Publishing needs Python 3.11 or newer and the plyrfm package: uv pip install -e '.[publish]'"
+      : !status.plyr_login
+        ? "Set PLYR_HANDLE and PLYR_APP_PASSWORD (an app password from your account's settings) and restart mathmusic to publish."
         : !daw.render?.audio
           ? "Nothing rendered yet."
-          : "Uploads the current mix as an MP3 to your plyr.fm account.",
+          : "Publishes the current mix as a public MP3 track from your account.",
   );
 
   async function publish() {
@@ -31,7 +31,7 @@
     tone = "";
     message = "Uploading to plyr.fm… this can take a minute.";
     try {
-      const data = await api.post<{ track_id: number }>("/api/publish", {
+      const data = await api.post<{ url: string }>("/api/publish", {
         render_id: audio.id,
         title: title.trim() || daw.project.name,
         album,
@@ -39,7 +39,7 @@
         description,
       });
       tone = "ok";
-      message = `Published to plyr.fm as track ${data.track_id}.`;
+      message = `Published to plyr.fm: ${data.url}`;
     } catch (error) {
       tone = "err";
       message = (error as Error).message;
