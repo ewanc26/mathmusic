@@ -57,11 +57,11 @@ class _RecordWatch:
         self.uri: str | None = None
 
     def on_request(self, request) -> None:
-        if request.url.path == _CREATE_RECORD:
+        if request.url.path.endswith(_CREATE_RECORD):
             self.maybe_written = True
 
     def on_response(self, response) -> None:
-        if response.request.url.path != _CREATE_RECORD:
+        if not response.request.url.path.endswith(_CREATE_RECORD):
             return
         if 400 <= response.status_code < 500:
             self.maybe_written = False  # refused, so nothing was written

@@ -118,6 +118,13 @@ def test_a_failure_after_the_record_was_sent_warns_against_retrying(network, aud
     assert (URI in str(error.value)) == ("awaitRecord" in fail)
 
 
+def test_a_pds_under_a_path_is_still_watched(network, audio, monkeypatch):
+    monkeypatch.setenv("PLYR_PDS_URL", f"{PDS}/pds")
+    network(fail={"createRecord": "timeout"})
+    with pytest.raises(PublishIncomplete):
+        publish_to_plyr(audio, "Title")
+
+
 def test_a_dotenv_file_cannot_redirect_the_password(network, audio, tmp_path, monkeypatch):
     (tmp_path / ".env").write_text("PLYR_PDS_URL=https://elsewhere.example\n")
     monkeypatch.chdir(tmp_path)
