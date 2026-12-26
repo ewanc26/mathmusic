@@ -125,7 +125,7 @@ export interface Catalogue {
 export interface Status {
   ffmpeg?: boolean;
   plyrfm?: boolean;
-  plyr_token?: boolean;
+  plyr_login?: boolean;
 }
 
 export interface Sample {

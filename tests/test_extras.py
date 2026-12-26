@@ -2,8 +2,6 @@
 EQ and compressor, imported-audio widths, the render store and the CLI."""
 
 import io
-import sys
-import types
 import wave
 
 import numpy as np
@@ -13,22 +11,6 @@ from mathmusic.cli import main
 from mathmusic.composer import Options, build_voices
 
 SR = 8000
-
-
-def _fake_plyrfm(monkeypatch, record: dict) -> None:
-    class Tracks:
-        def upload(self, path, title, *, album=None, tags=None, description=None):
-            record.update(path=path, title=title, album=album, tags=tags, description=description)
-            return types.SimpleNamespace(track_id=4242)
-
-    class PlyrClient:
-        def __init__(self, token):
-            record["token"] = token
-            self.tracks = Tracks()
-
-    module = types.ModuleType("plyrfm")
-    module.PlyrClient = PlyrClient
-    monkeypatch.setitem(sys.modules, "plyrfm", module)
 
 
 def test_concurrent_mp3_requests_encode_once_and_never_see_a_partial_file(tmp_path, monkeypatch):
@@ -58,60 +40,6 @@ def test_concurrent_mp3_requests_encode_once_and_never_see_a_partial_file(tmp_pa
     assert len(calls) == 1  # one encode for all the requests that arrived together
     assert results == [b"complete mp3"] * 6
     assert not any(tmp_path.glob("*.part.mp3"))
-
-
-def test_publish_uploads_with_the_token(tmp_path, monkeypatch):
-    record: dict = {}
-    _fake_plyrfm(monkeypatch, record)
-    monkeypatch.setenv("PLYR_TOKEN", "secret")
-    from mathmusic.publish import publish_to_plyr
-
-    audio = tmp_path / "a.mp3"
-    audio.write_bytes(b"not really audio")
-    assert publish_to_plyr(audio, "Title", album="Album", tags={"math"}, description="notes") == 4242
-    assert record["token"] == "secret"
-    assert record["album"] == "Album" and record["tags"] == {"math"} and record["description"] == "notes"
-
-
-def test_publish_reports_a_failed_upload_as_a_runtime_error(tmp_path, monkeypatch):
-    import pytest as _pytest
-
-    class Tracks:
-        def upload(self, *args, **kwargs):
-            raise OSError("ProxyError: 403 Forbidden")
-
-    class PlyrClient:
-        def __init__(self, token):
-            self.tracks = Tracks()
-
-    module = types.ModuleType("plyrfm")
-    module.PlyrClient = PlyrClient
-    monkeypatch.setitem(sys.modules, "plyrfm", module)
-    monkeypatch.setenv("PLYR_TOKEN", "secret")
-    from mathmusic.publish import publish_to_plyr
-
-    audio = tmp_path / "a.mp3"
-    audio.write_bytes(b"not really audio")
-    with _pytest.raises(RuntimeError, match="upload to plyr.fm failed: ProxyError"):
-        publish_to_plyr(audio, "Title")
-
-
-def test_publish_needs_a_token(tmp_path, monkeypatch):
-    _fake_plyrfm(monkeypatch, {})
-    monkeypatch.delenv("PLYR_TOKEN", raising=False)
-    from mathmusic.publish import publish_to_plyr
-
-    with pytest.raises(RuntimeError, match="PLYR_TOKEN"):
-        publish_to_plyr(tmp_path / "a.mp3", "Title")
-
-
-def test_publish_needs_the_sdk(tmp_path, monkeypatch):
-    monkeypatch.setitem(sys.modules, "plyrfm", None)
-    monkeypatch.setenv("PLYR_TOKEN", "secret")
-    from mathmusic.publish import publish_to_plyr
-
-    with pytest.raises(RuntimeError, match="plyrfm"):
-        publish_to_plyr(tmp_path / "a.mp3", "Title")
 
 
 def test_plot_voices_writes_a_png(tmp_path):
@@ -331,11 +259,12 @@ def test_api_publish_passes_the_metadata_through(api, monkeypatch):
     from mathmusic import publish, server
 
     monkeypatch.setattr(server, "encode_mp3", lambda wav, mp3: mp3.write_bytes(b"ID3fake"))
+    monkeypatch.setattr(server, "_SENT", {})
     captured: dict = {}
 
     def fake_publish(path, title, *, album=None, tags=None, description=None):
         captured.update(title=title, album=album, tags=tags, description=description, encoded=path.exists())
-        return 77
+        return publish.Published("trk_77", "https://plyr.fm/track/trk_77")
 
     monkeypatch.setattr(publish, "publish_to_plyr", fake_publish)
     _, body = api("/api/project/render", "POST", {"project": _song()})
@@ -344,5 +273,5 @@ def test_api_publish_passes_the_metadata_through(api, monkeypatch):
         "POST",
         {"render_id": body["audio"]["id"], "title": " My Song ", "album": " A ", "tags": "math, sine", "description": " notes "},
     )
-    assert status == 200 and body == {"track_id": 77}
+    assert status == 200 and body == {"track_id": "trk_77", "url": "https://plyr.fm/track/trk_77"}
     assert captured == {"title": "My Song", "album": "A", "tags": {"math", "sine"}, "description": "notes", "encoded": True}

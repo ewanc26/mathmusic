@@ -26,7 +26,7 @@ A DAW where every clip, sound, envelope, automation and effect is a formula, wit
 - Use feature branches and pull requests.
 - Treat generated files, credentials, deployment configuration, and release metadata as sensitive.
 - Expressions are user input. Keep the parser in `expr.py` whitelist-based; never evaluate raw strings with `eval` outside it.
-- Never commit `PLYR_TOKEN` values or `.env` files. Publishing reads the token from the environment only.
+- Never commit `PLYR_APP_PASSWORD` values or `.env` files. Publishing reads the handle and app password from the environment only.
 
 <!-- allowed-agents -->
 ## Allowed agents

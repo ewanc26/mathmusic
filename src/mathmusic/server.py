@@ -6,10 +6,10 @@ CLI, so what you see in the graph is exactly what gets played and published.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import mimetypes
-import os
 import shutil
 import tempfile
 import threading
@@ -223,8 +223,15 @@ def render_project(payload: dict) -> dict:
     return response
 
 
+# Audio already sent to plyr.fm, or possibly sent, by content hash: what to say if asked again.
+# A hash rather than the render id, so rendering the same project again doesn't get round it.
+_SENT: dict[str, str] = {}
+_SENDING: set[str] = set()
+_PUBLISH_LOCK = threading.Lock()
+
+
 def publish_project(payload: dict) -> dict:
-    from mathmusic.publish import publish_to_plyr
+    from mathmusic.publish import PublishIncomplete, publish_to_plyr
 
     render_id = str(payload.get("render_id", ""))
     wav = STORE.get(render_id)
@@ -237,8 +244,23 @@ def publish_project(payload: dict) -> dict:
     tags = {t.strip() for t in str(payload.get("tags", "")).split(",") if t.strip()} or None
     album = str(payload.get("album", "")).strip() or None
     description = str(payload.get("description", "")).strip() or None
-    track_id = publish_to_plyr(mp3, title, album=album, tags=tags, description=description)
-    return {"track_id": track_id}
+    key = hashlib.sha256(wav.read_bytes()).hexdigest()
+    with _PUBLISH_LOCK:
+        if key in _SENT:
+            raise RuntimeError(f"not published again: {_SENT[key]} Restart mathmusic to override this.")
+        if key in _SENDING:
+            raise RuntimeError("this audio is already being published")
+        _SENDING.add(key)
+    try:
+        published = publish_to_plyr(mp3, title, album=album, tags=tags, description=description)
+        _SENT[key] = f"this audio is already published at {published.url}."
+    except PublishIncomplete as exc:
+        _SENT[key] = str(exc)
+        raise
+    finally:
+        with _PUBLISH_LOCK:
+            _SENDING.discard(key)
+    return {"track_id": published.track_id, "url": published.url}
 
 
 _MP3_LOCK = threading.Lock()
@@ -261,16 +283,12 @@ def _ensure_mp3(render_id: str, wav: Path) -> Path:
 
 
 def status() -> dict:
-    try:
-        import plyrfm  # noqa: F401
+    from mathmusic.publish import credentials, sdk_installed
 
-        has_sdk = True
-    except ImportError:
-        has_sdk = False
     return {
         "ffmpeg": shutil.which("ffmpeg") is not None,
-        "plyrfm": has_sdk,
-        "plyr_token": bool(os.environ.get("PLYR_TOKEN")),
+        "plyrfm": sdk_installed(),
+        "plyr_login": credentials() is not None,
     }
 
 
