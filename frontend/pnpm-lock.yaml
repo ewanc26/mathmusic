@@ -18,8 +18,8 @@ importers:
         specifier: ^5.3.1
         version: 5.3.1
       '@lucide/svelte':
-        specifier: ^1.88.0
-        version: 1.88.0(svelte@5.61.1)
+        specifier: ^1.94.0
+        version: 1.94.0(svelte@5.61.1)
     devDependencies:
       '@sveltejs/adapter-static':
         specifier: ^4.0.1
@@ -85,8 +85,8 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
-  '@lucide/svelte@1.88.0':
-    resolution: {integrity: sha512-Qk8ryAov44f/WUUc1JHHdglzq13xzlI9yeqbsxCsOQ2Q3w5JrjXLLbI24CI9RLoLIIOhaG9T51sC0rc2AZUQOg==}
+  '@lucide/svelte@1.94.0':
+    resolution: {integrity: sha512-mS8AiC38M0lZ25gve4k4Fyw9K5ATWZlcbTOSRoaXsxqXTcVH0Xkxek7Pdk84Kac3sl7FXQn1wK/ItvCFD4ufyg==}
     peerDependencies:
       svelte: ^5
 
@@ -681,7 +681,7 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@lucide/svelte@1.88.0(svelte@5.61.1)':
+  '@lucide/svelte@1.94.0(svelte@5.61.1)':
     dependencies:
       svelte: 5.61.1
 
